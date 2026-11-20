@@ -60,7 +60,7 @@ img{-webkit-user-drag:none;user-drag:none}
 .rt-title{font-size:4.6vmin;font-weight:800;color:var(--ink)}
 .rt-sub{font-size:2.4vmin;color:var(--ink2);margin-top:.4vmin}
 .no-text .rt-sub,.no-text .rt-title{visibility:hidden}
-.rt-cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-column-gap:4.4vmin;grid-row-gap:2vmin;align-content:center;padding:0 2vmin}
+.rt-cards{flex:none;display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-column-gap:4.4vmin;grid-row-gap:2vmin;align-content:center;padding:0 2vmin}
 .rc{background:var(--card);border:.3vmin solid var(--line);border-radius:3vmin;padding:1.2vmin;box-shadow:var(--shadow);min-width:0;transition:transform .2s}
 .rw{position:relative}
 .rimg{position:relative;width:100%;padding-top:var(--ar);border-radius:2vmin;overflow:hidden;background:#fff}
@@ -73,9 +73,6 @@ img{-webkit-user-drag:none;user-drag:none}
 .rt1{font-size:2.7vmin;font-weight:800;line-height:1.15;color:var(--ink)}
 .rt2{font-size:2.1vmin;color:var(--ink2);margin-top:.5vmin;line-height:1.2}
 .no-text .rtx{display:none}
-.rc.cur{border:.55vmin solid var(--green);box-shadow:0 0 0 1vmin rgba(124,198,164,.25);transform:scale(1.03)}
-.rc.done{opacity:.6}
-.rc.done .badge{background:var(--green-d)}
 .rt-foot{display:flex;align-items:center;justify-content:center;flex:none;margin-top:1.6vmin}
 .rt-foot>*{margin:0 2vmin}
 .pill{height:11vmin;padding:0 3vmin;border-radius:5.5vmin;background:var(--card);border:.3vmin solid var(--line);box-shadow:var(--shadow);
@@ -232,3 +229,41 @@ img{-webkit-user-drag:none;user-drag:none}
 .cobj .cb{display:none}
 .cobj.on{border:.5vmin solid var(--green);background:#F3FAF6}
 .cobj.on .cb{display:flex;position:absolute;right:-1vmin;top:-1vmin;width:7vmin;height:7vmin;border-radius:50%;background:var(--green);color:#fff;font-size:4.2vmin;font-weight:800;align-items:center;justify-content:center;animation:pop .4s}
+
+/* ---------- accueil à 3 grands boutons + sous-menus ---------- */
+.home{justify-content:center}
+.big3{display:flex;align-items:stretch;justify-content:center;width:100%;height:78%;max-height:70vmin}
+.bigtile{flex:1;max-width:34vmin;margin:0 2.4vmin;background:var(--card);border:.3vmin solid var(--line);border-radius:4.4vmin;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.4vmin;min-width:0;transition:transform .12s}
+.bigtile:active{transform:scale(.97)}
+.bpic{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.bpic>img{max-width:100%;max-height:100%;object-fit:cover;border-radius:2.4vmin}
+.bpic .duo .tl{font-size:12vmin}
+.blab{font-size:4vmin;font-weight:800;margin-top:2vmin;text-align:center;line-height:1.1;color:var(--ink)}
+.no-text .blab{display:none}
+@media (orientation:portrait){.big3{flex-direction:column;height:84%;max-height:none;align-items:center}.bigtile{flex:1;max-width:80vmin;width:100%;margin:1.6vmin 0}}
+.menu .mgrid{flex:1;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:0 2vmin}
+.menu .tile{width:25vmin;height:30vmin;margin:1.4vmin}
+@media (orientation:portrait){.menu .tile{width:30vmin;height:34vmin}}
+.menu .mgrid.routines .tile{width:28vmin;height:36vmin}
+.menu .tile .lab{font-size:2.8vmin}
+.tright{display:flex;align-items:center}
+.tright>*{margin-left:1.4vmin}
+/* ---------- routine : proche, lisible ---------- */
+.rt-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.rt-cards{padding-top:5vmin}
+.rt-foot{margin-top:2.4vmin}
+.rt-foot>*{margin:0 2.2vmin}
+.prevb{width:9vmin;height:9vmin}
+.cta{min-width:50vmin;height:15vmin}
+.rc{position:relative}
+.rc.cur{border:.7vmin solid #E5484D;transform:scale(1.03);animation:blinkframe 1.1s ease-in-out infinite}
+@keyframes blinkframe{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.0);border-color:#E5484D}50%{box-shadow:0 0 0 1.4vmin rgba(229,72,77,.35);border-color:#F2A2A4}}
+.redarrow{position:absolute;top:-6.4vmin;left:50%;width:7vmin;height:9.2vmin;margin-left:-3.5vmin;z-index:6;animation:bobarrow 1.1s ease-in-out infinite}
+.redarrow svg{width:100%;height:100%;filter:drop-shadow(0 .5vmin .6vmin rgba(0,0,0,.25))}
+@keyframes bobarrow{0%,100%{transform:translateY(0)}50%{transform:translateY(1.6vmin)}}
+.rc.done .rimg img{filter:brightness(.62)}
+.rc.done .rt1{color:var(--ink2)}
+.bigcheck{position:absolute;left:25%;top:50%;width:50%;transform:translateY(-50%);z-index:3}
+.bigcheck svg{display:block;width:100%;height:auto}
+.rc.done .badge{background:var(--green-d)}

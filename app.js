@@ -49,18 +49,18 @@
 
   // max = niveau maximal ; multi = jeu où l'on place plusieurs pièces
   var GAME_TILES = [
-    { id: 'chiffres', title: 'Compter', max: 3 },
-    { id: 'formes', title: 'Formes', max: 3 },
-    { id: 'couleurs', title: 'Couleurs', max: 3 },
-    { id: 'lettres', title: 'Lettres', max: 2 },
-    { id: 'casse', title: 'Majuscule et minuscule', max: 3 },
-    { id: 'objets', title: 'Formes et objets', max: 2 },
-    { id: 'categories', title: 'Catégories', max: 3, multi: true },
-    { id: 'voitures', title: 'Les voitures', max: 3, multi: true },
-    { id: 'tableau', title: 'Le tableau', max: 3, multi: true },
-    { id: 'mots', title: 'Les mots', max: 3, multi: true },
-    { id: 'ordre', title: 'Ordre des chiffres', max: 3, multi: true },
-    { id: 'dix', title: 'Compter jusqu\u2019à 10', max: 2, count: true }
+    { id: 'chiffres', title: 'Compter', max: 3, sec: 'app' },
+    { id: 'formes', title: 'Formes', max: 3, sec: 'app' },
+    { id: 'couleurs', title: 'Couleurs', max: 3, sec: 'app' },
+    { id: 'lettres', title: 'Lettres', max: 2, sec: 'app' },
+    { id: 'casse', title: 'Majuscule et minuscule', max: 3, sec: 'app' },
+    { id: 'objets', title: 'Formes et objets', max: 2, sec: 'jeu' },
+    { id: 'categories', title: 'Catégories', max: 3, multi: true, sec: 'jeu' },
+    { id: 'voitures', title: 'Les voitures', max: 3, multi: true, sec: 'jeu' },
+    { id: 'tableau', title: 'Le tableau', max: 3, multi: true, sec: 'jeu' },
+    { id: 'mots', title: 'Les mots', max: 3, multi: true, sec: 'app' },
+    { id: 'ordre', title: 'Ordre des chiffres', max: 3, multi: true, sec: 'app' },
+    { id: 'dix', title: 'Compter jusqu\u2019à 10', max: 2, count: true, sec: 'app' }
   ];
   function tileOf(id) { return GAME_TILES.filter(function (g) { return g.id === id; })[0]; }
 
@@ -305,6 +305,7 @@
       speak: '<path d="M10 24 H20 L34 12 V52 L20 40 H10 Z" fill="' + INK + '"/><path d="M42 22 Q50 32 42 42 M48 14 Q62 32 48 50" fill="none" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>',
       replay: '<path d="M50 32 A18 18 0 1 1 42 17" fill="none" stroke="#3F7DB5" stroke-width="7" stroke-linecap="round"/><path d="M36 8 L46 18 L34 24 Z" fill="#3F7DB5" stroke="#3F7DB5" stroke-width="3" stroke-linejoin="round"/>',
       play: '<path d="M20 12 L52 32 L20 52 Z" fill="' + INK + '" stroke="' + INK + '" stroke-width="5" stroke-linejoin="round"/>',
+      undo: '<path d="M22 18 L10 30 L22 42 M10 30 H40 Q54 30 54 44 V50" fill="none" stroke="'+INK+'" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
       next: '<path d="M14 32 H46 M32 16 L48 32 L32 48" fill="none" stroke="#5FB08D" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
       smile: '<circle cx="32" cy="32" r="24" fill="none" stroke="#4E9E7C" stroke-width="5"/><circle cx="24" cy="27" r="3.4" fill="#4E9E7C"/><circle cx="40" cy="27" r="3.4" fill="#4E9E7C"/><path d="M20 37 Q32 50 44 37" fill="none" stroke="#4E9E7C" stroke-width="5" stroke-linecap="round"/>'
     };
@@ -373,19 +374,39 @@
     return '<div class="duo">' + imgTag('pomme') + '<span class="tl w">pomme</span></div>';
   }
 
+  var lastMenu = null;
+  function menuIllus(m) {
+    if (m === 'routines') return '<img alt="" src="' + stepSrc('mains', 2) + '" class="ph">';
+    if (m === 'app') return '<div class="duo"><span class="tl">A</span><span class="tl low">a</span><span class="tl">1</span></div>';
+    return '<div class="duo cars">' + carSVG(hexOf('bleu'), 'right') + carSVG(hexOf('jaune'), 'right') + '</div>';
+  }
+  var MENUS = { routines: 'Mes routines', app: 'Apprentissage', jeu: 'Jeux' };
   function renderHome() {
-    stopGame(); R = null;
-    var h = '<div class="view home' + cls() + '">';
-    h += '<div class="band b1"><div class="band-title">Routines</div><div class="grid r">';
-    ROUTINES.forEach(function (r) {
-      h += '<button class="tile" data-r="' + r.id + '"><div class="pic"><img alt="" src="' + stepSrc(r.id, r.icon) + '"></div><div class="lab">' + esc(r.title) + '</div></button>';
+    stopGame(); R = null; lastMenu = null;
+    var h = '<div class="view home' + cls() + '"><div class="big3">';
+    ['routines', 'app', 'jeu'].forEach(function (m) {
+      h += '<button class="bigtile" data-m="' + m + '"><div class="bpic">' + menuIllus(m) + '</div><div class="blab">' + MENUS[m] + '</div></button>';
     });
-    h += '</div></div><div class="band b2"><div class="band-title">Jeux</div><div class="grid g">';
-    GAME_TILES.forEach(function (g) {
-      h += '<button class="tile" data-g="' + g.id + '"><div class="pic">' + gameTileHTML(g.id) + '</div><div class="lab">' + g.title + '</div></button>';
-    });
-    h += '</div></div><button class="gear" id="gear" aria-label="Parents">⚙︎</button></div>';
+    h += '</div><button class="gear" id="gear" aria-label="Parents">⚙︎</button></div>';
     app.innerHTML = h;
+    bindGear();
+  }
+  function renderMenu(m) {
+    stopGame(); R = null; lastMenu = m;
+    var h = '<div class="view menu' + cls() + '"><div class="topbar">' + rbtn('root', 'back', 'small') + '<div class="title">' + MENUS[m] + '</div><div style="width:9vmin"></div></div><div class="mgrid ' + m + '">';
+    if (m === 'routines') {
+      ROUTINES.forEach(function (r) {
+        h += '<button class="tile" data-r="' + r.id + '"><div class="pic"><img alt="" src="' + stepSrc(r.id, r.icon) + '"></div><div class="lab">' + esc(r.title) + '</div></button>';
+      });
+    } else {
+      GAME_TILES.filter(function (g) { return g.sec === m; }).forEach(function (g) {
+        h += '<button class="tile" data-g="' + g.id + '"><div class="pic">' + gameTileHTML(g.id) + '</div><div class="lab">' + g.title + '</div></button>';
+      });
+    }
+    app.innerHTML = h + '</div></div>';
+  }
+  function goBack() { if (lastMenu) renderMenu(lastMenu); else renderHome(); }
+  function bindGear() {
     // accès parent : clic simple à la souris (ordinateur), appui long au doigt (tablette)
     var g = $('#gear'), tm = null, ptype = '';
     g.addEventListener('pointerdown', function (e) {
@@ -408,31 +429,34 @@
   }
   function renderRoutine() {
     stopGame();
-    var r = R.r, i = R.idx, n = r.steps.length;
+    var r = R.r, i = R.idx, n = r.steps.length, last = i >= n - 1;
     var portrait = window.innerHeight > window.innerWidth;
     var rows = (n >= 7 || (n >= 5 && portrait)) ? 2 : 1;
     var cols = Math.ceil(n / rows);
     var h = '<div class="view rt' + cls() + '">';
     h += '<div class="rt-head">' + rbtn('home', 'back', 'small') + '<div class="rt-titles"><div class="rt-title">' + esc(r.title) +
-      '</div><div class="rt-sub">Je suis les étapes une par une</div></div>' + rbtn('speak', 'speak', 'small') + '</div>';
+      '</div></div>' + rbtn('speak', 'speak', 'small') + '</div><div class="rt-main">';
     h += '<div class="rt-cards" style="--cols:' + cols + ';--ar:' + (rows === 1 ? '125%' : '100%') + '">';
     r.steps.forEach(function (st, d) {
       var state = d < i ? 'done' : (d === i ? 'cur' : '');
       var lastInRow = (d % cols === cols - 1) || d === n - 1;
-      h += '<div class="rc ' + state + '" data-act="say-step" data-i="' + d + '"><div class="rw"><div class="rimg"><img alt="" draggable="false" src="' + stepSrc(r.id, d) +
-        '"><div class="badge">' + (d < i ? '✓' : (d + 1)) + '</div></div>' + (lastInRow ? '' : '<div class="arr">' + arrowSVG() + '</div>') +
+      h += '<div class="rc ' + state + '" data-act="say-step" data-i="' + d + '">' + (d === i ? '<div class="redarrow"><svg viewBox="0 0 40 52"><path d="M14 2 H26 V24 H38 L20 50 L2 24 H14 Z" fill="#E5484D" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>' : '') +
+        '<div class="rw"><div class="rimg"><img alt="" draggable="false" src="' + stepSrc(r.id, d) +
+        '"><div class="badge">' + (d + 1) + '</div>' + (d < i ? '<div class="bigcheck"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#3FA371" stroke="#fff" stroke-width="3"/><path d="M17 33 L28 44 L47 21" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' : '') + '</div>' +
+        (lastInRow ? '' : '<div class="arr">' + arrowSVG() + '</div>') +
         '</div><div class="rtx"><div class="rt1">' + esc(stepLabel(r.id, d)) + '</div>' +
         ((S.desc && st.d) ? '<div class="rt2">' + esc(st.d) + '</div>' : '') + '</div></div>';
     });
-    h += '</div><div class="rt-foot"><button class="pill" data-act="restart">' + icon('replay') + '<span>Revoir la routine</span></button>' +
-      '<button class="cta" data-act="done"><div class="ico">' + icon(i >= n - 1 ? 'smile' : 'next') + '</div><div class="ctx"><b>' + (i >= n - 1 ? 'Fini !' : 'Étape suivante') + '</b></div></button>' +
-      rbtn('home', 'home', '') + '</div></div>';
+    h += '</div><div class="rt-foot">' + (i > 0 ? '<button class="rbtn small prevb" data-act="prev" aria-label="Étape précédente">' + icon('back') + '</button>' : '<span class="prevb sp"></span>') +
+      '<button class="cta" data-act="done"><div class="ico">' + icon(last ? 'smile' : 'next') + '</div><div class="ctx"><b>' + (last ? 'Fini !' : 'Étape suivante') + '</b></div></button>' +
+      '<button class="pill" data-act="restart" aria-label="Revoir la routine">' + icon('replay') + '<span>Revoir</span></button></div></div></div>';
     app.innerHTML = h;
     sizeCards(cols, rows);
   }
   function sizeCards(cols, rows) {
-    var box = $('.rt-cards'); if (!box) return;
-    var W = box.clientWidth, H = box.clientHeight, vm = Math.min(window.innerWidth, window.innerHeight) / 100;
+    var box = $('.rt-cards'), main = $('.rt-main'); if (!box || !main) return;
+    var vm = Math.min(window.innerWidth, window.innerHeight) / 100;
+    var W = main.clientWidth, H = main.clientHeight - 14 * vm - 4 * vm - 5 * vm;
     var ratio = rows === 1 ? 1.25 : 1.0, textH = (R.r.steps.some(function (x) { return x.d; }) && S.desc ? 15 : 9) * vm;
     if (!S.text) textH = 0;
     var colw = (W - 4 * vm - (cols - 1) * 4.4 * vm) / cols;
@@ -557,9 +581,9 @@
     g.timers.push(id);
   }
 
-  function frameHTML() {
+  function frameHTML(multi) {
     return '<div class="view game' + cls() + '"><div class="topbar">' + rbtn('home', 'home', 'small') +
-      '<div class="progress" id="progress"></div>' + rbtn('demo', 'play', 'small') + '</div><div class="arena" id="arena"></div></div>';
+      '<div class="progress" id="progress"></div><div class="tright">' + (multi ? rbtn('undo', 'undo', 'small') : '') + rbtn('demo', 'play', 'small') + '</div></div><div class="arena" id="arena"></div></div>';
   }
   function setDots() {
     var p = $('#progress'); if (!p || !G) return;
@@ -742,7 +766,7 @@
       return { cls: 'cats', board: zones, pieces: shuffle(pieces), poolMax: 6, pw: 15, ph: 15 };
     },
     voitures: function (level) {
-      var n = level + 2, cols = shuffle(CAR_COLORS).slice(0, n), dir = rand(2) ? 'left' : 'right';
+      var n = level + 2, cols = shuffle(CAR_COLORS).slice(0, n), dir = 'right';
       var strip = '<div class="cstrip" data-act="say-strip" data-say="' + cols.map(function (c) { return c.n; }).join(', ') + '">';
       cols.forEach(function (c) { strip += '<span class="cdot" style="background:' + c.h + '"></span>'; });
       strip += '<span class="carrow">' + arrowSVG(dir) + '</span></div>';
@@ -814,13 +838,13 @@
   function sndBravoLater() { later(function () { sndBravo(); }, 900); later(finishGame, 2600); }
 
   function openMulti(id) {
-    G = { kind: 'multi', id: id, level: S.levels[id] || 1, timers: [], locked: true, demoing: true, placed: 0, firstTry: 0, bad: {}, total: 0 };
-    app.innerHTML = frameHTML();
+    G = { kind: 'multi', id: id, level: S.levels[id] || 1, timers: [], locked: true, demoing: true, placed: 0, firstTry: 0, bad: {}, total: 0, hist: [] };
+    app.innerHTML = frameHTML(true);
     runDemoMulti();
   }
   function buildBoard() {
     var b = MULTI[G.id](G.level);
-    G.b = b; G.queue = b.pieces.slice(); G.total = b.pieces.length; G.placed = 0; G.locked = false; G.bad = {}; G.firstTry = 0;
+    G.b = b; G.hist = []; G.queue = b.pieces.slice(); G.total = b.pieces.length; G.placed = 0; G.locked = false; G.bad = {}; G.firstTry = 0;
     var arena = $('#arena');
     arena.style.setProperty('--pw', b.pw + 'vmin'); arena.style.setProperty('--ph', b.ph + 'vmin');
     arena.innerHTML = '<div class="board ' + b.cls + '" id="board"' + (b.style ? ' style="' + b.style + '"' : '') + '>' + b.board +
@@ -872,7 +896,9 @@
     var p = el.__p, slot = el.parentNode;
     el.classList.add('ok'); el.classList.remove('drag');
     zone.classList.remove('hint');
-    if (!G.bad[p.key]) G.firstTry++;
+    var counted = !G.bad[p.key];
+    if (counted) G.firstTry++;
+    G.hist.push({ p: p, zone: zone, counted: counted });
     G.placed++; setDots();
     var last = G.placed >= G.total;
     if (last) { G.locked = true; sndBravo(); } else { sndChime(); }
@@ -884,6 +910,19 @@
       fillSlot(slot);
       if (last) later(finishGame, 1000);
     }, 420);
+  }
+
+  // revenir en arrière : reprend la dernière pièce posée et la remet parmi les pièces à placer
+  function undoMulti() {
+    if (!G || G.kind !== 'multi' || G.locked || G.demoing || !G.hist || !G.hist.length) return;
+    var hs = G.hist.pop(), zin = hs.zone.querySelector('.zin'), pl = zin && zin.querySelectorAll('.placed');
+    if (pl && pl.length) zin.removeChild(pl[pl.length - 1]);
+    hs.zone.classList.remove('filled', 'hint');
+    G.placed--; if (hs.counted) G.firstTry--;
+    G.queue.unshift(hs.p); setDots();
+    var slot = $('#pool .pslot.empty');
+    if (!slot) { slot = document.createElement('div'); slot.className = 'pslot'; $('#pool').appendChild(slot); }
+    fillSlot(slot); sndChime();
   }
 
   function runDemoMulti() {
@@ -919,7 +958,7 @@
   function renderParent() {
     stopGame();
     var scroll = $('.parent') ? $('.parent').scrollTop : 0;
-    var h = '<div class="view parent"><div class="topbar">' + rbtn('home', 'home', 'small') + '<div class="title">Espace parent</div><div style="width:9vmin"></div></div>';
+    var h = '<div class="view parent"><div class="topbar">' + rbtn('root', 'home', 'small') + '<div class="title">Espace parent</div><div style="width:9vmin"></div></div>';
     h += '<div class="card">' + toggleRow('sound', 'Sons (bravo / uh uh)') + toggleRow('voice', 'Voix : dit les mots, les couleurs, les formes… et « Bravo ! »') +
       toggleRow('text', 'Afficher les textes') + toggleRow('desc', 'Afficher les petites explications sous les étapes') + '</div>';
     ROUTINES.forEach(function (r) {
@@ -997,17 +1036,21 @@
   app.addEventListener('click', function (e) {
     var t = e.target;
     function hasAct(n) {
-      return n.getAttribute && (n.getAttribute('data-act') || (n.classList.contains('tile') && (n.getAttribute('data-r') || n.getAttribute('data-g'))));
+      return n.getAttribute && (n.getAttribute('data-act') || ((n.getAttribute('data-m') || (n.classList.contains('tile') && (n.getAttribute('data-r') || n.getAttribute('data-g'))))));
     }
     while (t && t !== app && !hasAct(t)) t = t.parentNode;
     if (!t || t === app) return;
     var act = t.getAttribute('data-act');
     if (!act) {
+      if (t.getAttribute('data-m')) return renderMenu(t.getAttribute('data-m'));
       if (t.getAttribute('data-r')) return openRoutine(t.getAttribute('data-r'));
       return openGame(t.getAttribute('data-g'));
     }
     switch (act) {
-      case 'home': renderHome(); break;
+      case 'home': goBack(); break;
+      case 'root': renderHome(); break;
+      case 'prev': if (R && R.idx > 0) { R.idx--; renderRoutine(); } break;
+      case 'undo': undoMulti(); break;
       case 'restart': R.idx = 0; renderRoutine(); break;
       case 'done':
         if (R.idx >= R.r.steps.length - 1) { var rid = R.r.id; sndBravo(true); speak('Fini !'); renderEnd('routine'); R = { routineId: rid }; }
