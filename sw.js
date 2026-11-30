@@ -1,6 +1,6 @@
 // Service worker : fonctionne hors ligne après la première ouverture.
 // Pour forcer une mise à jour après avoir modifié les fichiers, changez le numéro de version ci-dessous.
-var VERSION = 'routines-v7';
+var VERSION = 'routines-v9';
 var ASSETS = [
   "./",
   "index.html",

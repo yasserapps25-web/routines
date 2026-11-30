@@ -49,18 +49,22 @@
 
   // max = niveau maximal ; multi = jeu où l'on place plusieurs pièces
   var GAME_TILES = [
-    { id: 'chiffres', title: 'Compter', max: 3, sec: 'app' },
-    { id: 'formes', title: 'Formes', max: 3, sec: 'app' },
-    { id: 'couleurs', title: 'Couleurs', max: 3, sec: 'app' },
-    { id: 'lettres', title: 'Lettres', max: 2, sec: 'app' },
-    { id: 'casse', title: 'Majuscule et minuscule', max: 3, sec: 'app' },
-    { id: 'objets', title: 'Formes et objets', max: 2, sec: 'jeu' },
-    { id: 'categories', title: 'Catégories', max: 3, multi: true, sec: 'jeu' },
+    { id: 'chiffres', title: 'Compter', max: 3, sec: 'chiffres' },
+    { id: 'dix', title: 'Compter jusqu\u2019à 10', max: 2, count: true, sec: 'chiffres' },
+    { id: 'ordre', title: 'Ordre des chiffres', max: 3, multi: true, sec: 'chiffres' },
+    { id: 'casse', title: 'Majuscule et minuscule', max: 3, sec: 'lettres' },
+    { id: 'lettres', title: 'Lettre et image', max: 2, sec: 'lettres' },
+    { id: 'majus', title: 'Les majuscules', max: 3, listen: true, sec: 'lettres' },
+    { id: 'minus', title: 'Les minuscules', max: 3, listen: true, sec: 'lettres' },
+    { id: 'formes', title: 'Formes', max: 3, sec: 'fc' },
+    { id: 'couleurs', title: 'Couleurs', max: 3, sec: 'fc' },
+    { id: 'objets', title: 'Formes et objets', max: 2, sec: 'fc' },
+    { id: 'vocab', title: 'Je choisis le mot', max: 3, listen: true, sec: 'langue' },
+    { id: 'categories', title: 'Catégories', max: 3, multi: true, sec: 'langue' },
+    { id: 'mots', title: 'Les mots', max: 3, multi: true, sec: 'langue' },
     { id: 'voitures', title: 'Les voitures', max: 3, multi: true, sec: 'jeu' },
     { id: 'tableau', title: 'Le tableau', max: 3, multi: true, sec: 'jeu' },
-    { id: 'mots', title: 'Les mots', max: 3, multi: true, sec: 'app' },
-    { id: 'ordre', title: 'Ordre des chiffres', max: 3, multi: true, sec: 'app' },
-    { id: 'dix', title: 'Compter jusqu\u2019à 10', max: 2, count: true, sec: 'app' }
+    { id: 'relier', title: 'Relier', max: 3, link: true, sec: 'jeu' }
   ];
   function tileOf(id) { return GAME_TILES.filter(function (g) { return g.id === id; })[0]; }
 
@@ -368,6 +372,10 @@
     if (id === 'objets') return '<div class="duo">' + shp('circle', NEUTRAL) + imgTag('roue') + '</div>';
     if (id === 'ordre') return '<div class="duo"><span class="tl">1</span><span class="tl low">2</span><span class="tl">3</span></div>';
     if (id === 'dix') return '<div class="duo"><span class="tl low">10</span>' + imgTag('pomme') + '</div>';
+    if (id === 'majus') return '<div class="duo">' + icon('speak') + '<span class="tl">S</span></div>';
+    if (id === 'minus') return '<div class="duo">' + icon('speak') + '<span class="tl low">t</span></div>';
+    if (id === 'vocab') return '<div class="duo">' + icon('speak') + imgTag('pantalon') + '</div>';
+    if (id === 'relier') return '<div class="duo"><span class="tl">A</span><svg viewBox="0 0 40 20"><path d="M3 10 H37 M30 4 L37 10 L30 16" fill="none" stroke="#5FB08D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl low">a</span></div>';
     if (id === 'categories') return '<div class="duo">' + imgTag('cochon') + imgTag('velo') + '</div>';
     if (id === 'voitures') return '<div class="duo cars">' + carSVG(hexOf('bleu'), 'right') + carSVG(hexOf('jaune'), 'right') + carSVG(hexOf('rouge'), 'right') + '</div>';
     if (id === 'tableau') return '<div class="duo"><div class="mini">' + shp('circle', '#EF7B76') + shp('circle', '#6FB1E6') + shp('star', '#EF7B76') + shp('star', '#6FB1E6') + '</div></div>';
@@ -375,17 +383,27 @@
   }
 
   var lastMenu = null;
+  var MENUS = {
+    routines: { title: 'Mes routines', parent: null }, app: { title: 'Apprentissage', parent: null },
+    langue: { title: 'Langue', parent: null }, jeu: { title: 'Jeux', parent: null },
+    chiffres: { title: 'Les chiffres', parent: 'app' }, lettres: { title: 'Les lettres', parent: 'app' },
+    fc: { title: 'Formes et couleurs', parent: 'app' }
+  };
   function menuIllus(m) {
+    var shp = shapeSVG;
     if (m === 'routines') return '<img alt="" src="' + stepSrc('mains', 2) + '" class="ph">';
     if (m === 'app') return '<div class="duo"><span class="tl">A</span><span class="tl low">a</span><span class="tl">1</span></div>';
+    if (m === 'langue') return '<div class="duo">' + imgTag('pantalon') + imgTag('chat') + '</div>';
+    if (m === 'chiffres') return '<div class="duo"><span class="tl">1</span><span class="tl low">2</span><span class="tl">3</span></div>';
+    if (m === 'lettres') return '<div class="duo"><span class="tl">A</span><span class="tl low">a</span></div>';
+    if (m === 'fc') return '<div class="duo">' + shp('circle', '#EF7B76') + shp('star', '#F7D560') + shp('square', '#6FB1E6') + '</div>';
     return '<div class="duo cars">' + carSVG(hexOf('bleu'), 'right') + carSVG(hexOf('jaune'), 'right') + '</div>';
   }
-  var MENUS = { routines: 'Mes routines', app: 'Apprentissage', jeu: 'Jeux' };
   function renderHome() {
     stopGame(); R = null; lastMenu = null;
     var h = '<div class="view home' + cls() + '"><div class="big3">';
-    ['routines', 'app', 'jeu'].forEach(function (m) {
-      h += '<button class="bigtile" data-m="' + m + '"><div class="bpic">' + menuIllus(m) + '</div><div class="blab">' + MENUS[m] + '</div></button>';
+    ['routines', 'app', 'langue', 'jeu'].forEach(function (m) {
+      h += '<button class="bigtile" data-m="' + m + '"><div class="bpic">' + menuIllus(m) + '</div><div class="blab">' + MENUS[m].title + '</div></button>';
     });
     h += '</div><button class="gear" id="gear" aria-label="Parents">⚙︎</button></div>';
     app.innerHTML = h;
@@ -393,12 +411,15 @@
   }
   function renderMenu(m) {
     stopGame(); R = null; lastMenu = m;
-    var h = '<div class="view menu' + cls() + '"><div class="topbar">' + rbtn('root', 'back', 'small') + '<div class="title">' + MENUS[m] + '</div><div style="width:9vmin"></div></div><div class="mgrid ' + m + '">';
+    var h = '<div class="view menu' + cls() + '"><div class="topbar">' + rbtn('up', 'back', 'small') + '<div class="title">' + MENUS[m].title + '</div><div style="width:9vmin"></div></div><div class="mgrid ' + m + '">';
     if (m === 'routines') {
       ROUTINES.forEach(function (r) {
         h += '<button class="tile" data-r="' + r.id + '"><div class="pic"><img alt="" src="' + stepSrc(r.id, r.icon) + '"></div><div class="lab">' + esc(r.title) + '</div></button>';
       });
     } else {
+      Object.keys(MENUS).filter(function (k) { return MENUS[k].parent === m; }).forEach(function (k) {
+        h += '<button class="tile" data-m="' + k + '"><div class="pic">' + menuIllus(k) + '</div><div class="lab">' + MENUS[k].title + '</div></button>';
+      });
       GAME_TILES.filter(function (g) { return g.sec === m; }).forEach(function (g) {
         h += '<button class="tile" data-g="' + g.id + '"><div class="pic">' + gameTileHTML(g.id) + '</div><div class="lab">' + g.title + '</div></button>';
       });
@@ -480,9 +501,12 @@
         '<div class="msg">Fini !</div><div class="row">' + rbtn(replay, 'replay') + rbtn('home', 'home') + '</div></div>';
       return;
     }
+    var lv = (R && R.gameId) ? (S.levels[R.gameId] || 1) : 1, tl = (R && R.gameId) ? tileOf(R.gameId) : { max: 1 };
     var h = '<div class="view end' + cls() + '"><svg class="big" viewBox="0 0 100 100"><polygon points="' + starPts(50, 53, 46, 20) +
       '" fill="#F7DC7A" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/></svg>' +
       '<div class="msg">Bravo !</div>' + (info ? '<div class="sub">' + info + '</div>' : '') +
+      (R && R.gameId ? '<div class="lvl">' + (lv > 1 ? '<button class="lvgo" data-act="lvl-"><span class="ar">←</span> Niveau ' + (lv - 1) + '</button>' : '') +
+        '<span class="lvnow">Niveau ' + lv + '</span>' + (lv < tl.max ? '<button class="lvgo" data-act="lvl+">Niveau ' + (lv + 1) + ' <span class="ar">→</span></button>' : '') + '</div>' : '') +
       '<div class="row">' + rbtn(replay, 'replay') + rbtn('home', 'home') + '</div></div>';
     app.innerHTML = h;
   }
@@ -559,6 +583,19 @@
         options: shuffle(chosen).map(function (c) { return { key: c, html: '<div class="lt">' + opt(c) + '</div>', say: LETTER_FR[c] }; })
       };
     },
+    majus: function (level, prev) { return letterListen(level, prev, true); },
+    minus: function (level, prev) { return letterListen(level, prev, false); },
+    vocab: function (level, prev) {
+      var objs = allObjets().filter(function (o) { return o.cat; }), cats = {}, count = level === 1 ? 3 : 4;
+      objs.forEach(function (o) { (cats[o.cat] = cats[o.cat] || []).push(o); });
+      var ok = Object.keys(cats).filter(function (c) { return cats[c].length >= count; });
+      var cat = ok[rand(ok.length)], pool = level === 3 ? objs : cats[cat];
+      var word = pickOther(pool.map(function (o) { return o.id; }), prev), w = objs.filter(function (o) { return o.id === word; })[0];
+      var same = (level === 3 ? objs : cats[w.cat]).filter(function (o) { return o.id !== word; });
+      var chosen = [w].concat(shuffle(same).slice(0, count - 1));
+      return { topic: word, correct: word, say: w.nom, target: '<div class="listen">' + icon('speak') + '</div>',
+        options: shuffle(chosen).map(function (o) { return { key: o.id, html: imgTag(o.id) }; }) };
+    },
     objets: function (level, prev) {
       var pool = allObjets().filter(function (o) { return o.forme; });
       var shape = pickOther(OBJ_SHAPES, prev), count = level + 2;
@@ -574,6 +611,23 @@
       };
     }
   };
+
+  function prenomLetters() {
+    var p = norm(S.prenom || '').toLowerCase().replace(/[^a-z]/g, '').split('');
+    return unique(p);
+  }
+  // la voix dit une lettre ; l'enfant touche la bonne lettre parmi plusieurs
+  function letterListen(level, prev, upper) {
+    var alpha = 'abcdefghijklmnopqrstuvwxyz'.split(''), pren = prenomLetters(), count = level === 1 ? 3 : 4;
+    var l = (pren.length && Math.random() < 0.4) ? pickOther(pren, prev) : pickOther(alpha, prev);
+    var sim = [];
+    SIM.forEach(function (g) { if (g.indexOf(l) >= 0) g.split('').forEach(function (c) { if (c !== l && sim.indexOf(c) < 0) sim.push(c); }); });
+    var others = level === 3 ? shuffle(sim).slice(0, 2) : [];
+    shuffle(alpha).forEach(function (c) { if (c !== l && others.indexOf(c) < 0 && (level >= 3 || sim.indexOf(c) < 0)) others.push(c); });
+    var chosen = [l].concat(others.slice(0, count - 1)), show = function (c) { return upper ? c.toUpperCase() : c; };
+    return { topic: l, correct: l, say: LETTER_FR[l], target: '<div class="listen">' + icon('speak') + '</div>',
+      options: shuffle(chosen).map(function (c) { return { key: c, html: '<div class="lt">' + show(c) + '</div>' }; }) };
+  }
 
   function later(fn, ms) {
     var g = G; if (!g) return;
@@ -603,6 +657,7 @@
     stopGame();
     if (tileOf(id).multi) return openMulti(id);
     if (tileOf(id).count) return openCount(id);
+    if (tileOf(id).link) return openLink(id);
     G = { kind: 'single', id: id, level: S.levels[id] || 1, round: 0, total: 6, firstTry: 0, tries: 0, prev: null, locked: true, demoing: true, timers: [] };
     app.innerHTML = frameHTML();
     $('#arena').innerHTML = '<div class="target" id="target" data-act="say-target"></div><div class="options" id="options"></div><div class="banner" id="banner"></div>';
@@ -624,7 +679,8 @@
       attachDrag(d, {
         ok: function () { return G && !G.locked && !G.demoing; },
         start: function () { if (o.say) speak(o.say); },
-        drop: function (x, y) { onDrop(d, x, y); }
+        drop: function (x, y) { onDrop(d, x, y); },
+        tap: tileOf(G.id).listen ? function () { if (!G || G.locked || G.demoing) return; if (d.getAttribute('data-k') === G.cur.correct) success(d); else wrong(d); } : null
       });
     });
     setDots();
@@ -646,10 +702,10 @@
     d.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')';
   }
   function attachDrag(el, cfg) {
-    var sx = 0, sy = 0, on = false, pid = null;
+    var sx = 0, sy = 0, on = false, pid = null, mx = 0;
     el.addEventListener('pointerdown', function (e) {
       if (!cfg.ok()) return;
-      on = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY;
+      on = true; mx = 0; pid = e.pointerId; sx = e.clientX; sy = e.clientY;
       try { el.setPointerCapture(pid); } catch (er) {}
       el.classList.add('drag'); el.style.transition = 'none';
       if (cfg.start) cfg.start();
@@ -657,11 +713,14 @@
     });
     el.addEventListener('pointermove', function (e) {
       if (!on || e.pointerId !== pid) return;
+      mx = Math.max(mx, Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy));
       el.style.transform = 'translate(' + (e.clientX - sx) + 'px,' + (e.clientY - sy) + 'px) scale(1.05)';
     });
     el.addEventListener('pointerup', function (e) {
       if (!on || e.pointerId !== pid) return;
-      on = false; cfg.drop(e.clientX, e.clientY);
+      on = false;
+      if (cfg.tap && mx < 10) { springBack(el); cfg.tap(); return; }
+      cfg.drop(e.clientX, e.clientY);
     });
     el.addEventListener('pointercancel', function () { if (on) { on = false; springBack(el); } });
   }
@@ -732,8 +791,8 @@
   function skipDemo() {
     if (!G || !G.demoing) return;
     G.timers.forEach(clearTimeout); G.timers = [];
-    removeFinger(); G.demoing = false;
-    if (G.kind === 'single') loadRound(); else buildBoard();
+    removeFinger(); G.demoing = false; banner('', false);
+    if (G.kind === 'single') loadRound(); else if (G.kind === 'link') buildLink(); else buildBoard();
   }
 
   function finishGame() {
@@ -741,8 +800,8 @@
     var good = g.kind === 'single' ? g.firstTry >= 5 : g.firstTry >= g.total - 1;
     if (good && g.level < tile.max) { S.levels[again] = g.level + 1; saveS(); up = true; }
     stopGame();
-    renderEnd('game', S.text ? 'Niveau ' + (S.levels[again] || 1) + (up ? ' — on monte d’un niveau !' : '') : '');
     R = { gameId: again };
+    renderEnd('game', up ? 'On monte d\u2019un niveau !' : '');
   }
 
   /* =====================================================
@@ -788,8 +847,12 @@
       shapes.forEach(function (s, r) {
         h += '<div class="tc hd" data-act="say-strip" data-say="' + SHAPE_FR[s] + '">' + shapeSVG(s, NEUTRAL) + '</div>';
         cols.forEach(function (c, ci) {
-          h += '<div class="tc"><div class="zone cell" data-z="' + r + '-' + ci + '"><div class="zin"></div></div></div>';
-          pieces.push({ key: s + c.n, zone: r + '-' + ci, html: shapeSVG(s, c.h), say: shapeColorSay(s, c.n) });
+          if (r === 0 && ci === 0 && level <= 2) {
+            h += '<div class="tc"><div class="zone cell filled" data-z="0-0"><div class="zin"><div class="placed">' + shapeSVG(s, c.h) + '</div></div></div></div>';
+          } else {
+            h += '<div class="tc"><div class="zone cell" data-z="' + r + '-' + ci + '"><div class="zin"></div></div></div>';
+            pieces.push({ key: s + c.n, zone: r + '-' + ci, html: shapeSVG(s, c.h), say: shapeColorSay(s, c.n) });
+          }
         });
       });
       return { cls: 'tbl-board', board: h + '</div>', pieces: shuffle(pieces), poolMax: 5, pw: 11, ph: 11 };
@@ -836,6 +899,106 @@
     else { sndChime(); speak(NUM_FR[n]); }
   }
   function sndBravoLater() { later(function () { sndBravo(); }, 900); later(finishGame, 2600); }
+
+  /* ---------- relier : on tire un trait de gauche à droite ---------- */
+  function openLink(id) {
+    G = { kind: 'link', id: id, level: S.levels[id] || 1, timers: [], locked: true, demoing: true, placed: 0, total: 0, firstTry: 0, bad: {} };
+    app.innerHTML = frameHTML();
+    runDemoLink();
+  }
+  function buildLink() {
+    var L = G.level, alpha = 'abcdefghijklmnopqrstuvwxyz'.split(''), pairs;
+    if (L < 3) pairs = shuffle(alpha).slice(0, L === 1 ? 3 : 4).map(function (c) { return { key: c, l: '<div class="lt">' + c.toUpperCase() + '</div>', r: '<div class="lt">' + c + '</div>', say: LETTER_FR[c] }; });
+    else pairs = shuffle(allObjets()).slice(0, 4).map(function (o) { return { key: o.id, l: imgTag(o.id), r: '<span class="wt">' + esc(o.nom.toLowerCase()) + '</span>', say: o.nom }; });
+    var right = shuffle(pairs);
+    if (pairs.length > 1) while (right.map(function (p) { return p.key; }).join() === pairs.map(function (p) { return p.key; }).join()) right = shuffle(pairs);
+    G.total = pairs.length; G.placed = 0; G.bad = {}; G.firstTry = 0; G.locked = false; G.pairs = pairs;
+    var h = '<div class="linkboard" id="lb"><svg class="lsvg" id="lsvg"></svg><div class="lcol">';
+    pairs.forEach(function (p) { h += '<div class="lk l" data-k="' + esc(p.key) + '">' + p.l + '</div>'; });
+    h += '</div><div class="lcol">';
+    right.forEach(function (p) { h += '<div class="lk r" data-k="' + esc(p.key) + '">' + p.r + '</div>'; });
+    $('#arena').innerHTML = h + '</div></div><div class="banner" id="banner"></div>';
+    setDots();
+    var lb = $('#lb'), cur = null;
+    function rel(el, side) {
+      var r = el.getBoundingClientRect(), b = lb.getBoundingClientRect();
+      return { x: (side === 'r' ? r.right : r.left) - b.left, y: r.top + r.height / 2 - b.top };
+    }
+    function setLine(ln, a, b) { ln.setAttribute('x1', a.x); ln.setAttribute('y1', a.y); ln.setAttribute('x2', b.x); ln.setAttribute('y2', b.y); }
+    function mkLine() {
+      var ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      ln.setAttribute('stroke', '#5FB08D'); ln.setAttribute('stroke-width', Math.round(Math.min(window.innerWidth, window.innerHeight) * 0.012)); ln.setAttribute('stroke-linecap', 'round');
+      $('#lsvg').appendChild(ln); return ln;
+    }
+    $$('.lk.l', lb).forEach(function (el) {
+      el.addEventListener('pointerdown', function (e) {
+        if (!G || G.locked || G.demoing || el.classList.contains('done') || cur) return;
+        var p = G.pairs.filter(function (x) { return x.key === el.getAttribute('data-k'); })[0];
+        speak(p.say);
+        cur = { el: el, ln: mkLine(), a: rel(el, 'r'), pid: e.pointerId };
+        el.classList.add('sel'); setLine(cur.ln, cur.a, cur.a);
+        try { lb.setPointerCapture(e.pointerId); } catch (er) {}
+        e.preventDefault();
+      });
+    });
+    lb.addEventListener('pointermove', function (e) {
+      if (!cur || e.pointerId !== cur.pid) return;
+      var b = lb.getBoundingClientRect();
+      setLine(cur.ln, cur.a, { x: e.clientX - b.left, y: e.clientY - b.top });
+    });
+    lb.addEventListener('pointerup', function (e) {
+      if (!cur || e.pointerId !== cur.pid) return;
+      var c = cur; cur = null; c.el.classList.remove('sel');
+      var hit = null;
+      $$('.lk.r:not(.done)', lb).forEach(function (r) {
+        var q = r.getBoundingClientRect(), pad = 8;
+        if (e.clientX > q.left - pad && e.clientX < q.right + pad && e.clientY > q.top - pad && e.clientY < q.bottom + pad) hit = r;
+      });
+      var k = c.el.getAttribute('data-k');
+      if (hit && hit.getAttribute('data-k') === k) {
+        setLine(c.ln, c.a, rel(hit, 'l'));
+        c.el.classList.add('done'); hit.classList.add('done');
+        if (!G.bad[k]) G.firstTry++;
+        G.placed++; setDots();
+        var p = G.pairs.filter(function (x) { return x.key === k; })[0];
+        if (G.placed >= G.total) { G.locked = true; sndBravo(); later(finishGame, 1600); } else { sndChime(); speak(p.say); }
+      } else {
+        c.ln.parentNode.removeChild(c.ln);
+        if (hit) {
+          G.bad[k] = (G.bad[k] || 0) + 1; sndUhUh();
+          hit.classList.remove('wiggle'); void hit.offsetWidth; hit.classList.add('wiggle');
+          if (G.bad[k] >= 2) $$('.lk.r', lb).forEach(function (r) { if (r.getAttribute('data-k') === k) r.classList.add('hint'); });
+        }
+      }
+    });
+  }
+  function runDemoLink() {
+    var g = G; g.demoing = true;
+    buildLink(); g.locked = true;
+    var f = newFinger(), l0 = null, r0 = null, ln = null, lb = $('#lb');
+    banner('👀', true);
+    later(function () {
+      banner('', false);
+      l0 = $('.lk.l'); r0 = $$('.lk.r').filter(function (r) { return r.getAttribute('data-k') === l0.getAttribute('data-k'); })[0];
+      var a = center(l0), b = center(r0), bb = lb.getBoundingClientRect(), lr = l0.getBoundingClientRect(), rr = r0.getBoundingClientRect();
+      var A = { x: lr.right - bb.left, y: a.y - bb.top }, B = { x: rr.left - bb.left, y: b.y - bb.top };
+      putFinger(f, a, 0); f.style.opacity = '1'; void f.offsetWidth;
+      putFinger(f, { x: lr.right, y: a.y }, 500);
+      ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      ln.setAttribute('stroke', '#5FB08D'); ln.setAttribute('stroke-width', Math.round(Math.min(window.innerWidth, window.innerHeight) * 0.012)); ln.setAttribute('stroke-linecap', 'round');
+      $('#lsvg').appendChild(ln); ln.setAttribute('x1', A.x); ln.setAttribute('y1', A.y); ln.setAttribute('x2', A.x); ln.setAttribute('y2', A.y);
+      var t0 = Date.now(), iv = setInterval(function () {
+        var k = Math.min(1, (Date.now() - t0 - 600) / 1100); if (k < 0) return;
+        ln.setAttribute('x2', A.x + (B.x - A.x) * k); ln.setAttribute('y2', A.y + (B.y - A.y) * k);
+        putFinger(f, { x: bb.left + A.x + (B.x - A.x) * k, y: bb.top + A.y + (B.y - A.y) * k }, 0);
+        if (k >= 1) clearInterval(iv);
+      }, 30);
+      g.timers.push(iv);
+    }, 1200);
+    later(function () { sndChime(); f.style.opacity = '0'; r0.classList.add('done'); l0.classList.add('done'); }, 3200);
+    later(function () { removeFinger(); g.demoing = false; buildLink(); banner('👆', true); }, 5400);
+    later(function () { banner('', false); }, 6600);
+  }
 
   function openMulti(id) {
     G = { kind: 'multi', id: id, level: S.levels[id] || 1, timers: [], locked: true, demoing: true, placed: 0, firstTry: 0, bad: {}, total: 0, hist: [] };
@@ -987,9 +1150,13 @@
       h += '<div class="step sq"><img alt="" src="' + blobURL['obj:' + o.id] + '"><div class="nm">' + esc(o.nom) + '</div><div class="btns"><button class="pbtn red" data-act="del-custom" data-id="' + o.id + '">Supprimer</button></div></div>';
     });
     h += '</div></div>';
-    h += '<h2>Niveaux</h2><div class="card"><div class="row"><span>' + GAME_TILES.map(function (g) { return g.title.toLowerCase() + ' ' + (S.levels[g.id] || 1); }).join(' · ') + '</span>' +
-      '<button class="pbtn grey" data-act="reset-levels">Remettre à 1</button></div>' +
-      '<p class="note">Le niveau monte tout seul quand l’enfant réussit presque tout du premier coup.</p></div>';
+    h += '<h2>Prénom de l\u2019enfant</h2><div class="card"><div class="addrow"><input id="prenom" type="text" placeholder="Ex. Iyed" maxlength="24" value="' + esc(S.prenom || '') + '"></div>' +
+      '<p class="note">Les lettres de son prénom reviennent plus souvent dans « Les majuscules » et « Les minuscules ».</p></div>';
+    h += '<h2>Niveaux</h2><div class="card">';
+    GAME_TILES.forEach(function (g) {
+      h += '<div class="row"><span>' + g.title + '</span><span class="stepper"><button class="pbtn grey" data-act="lv-" data-id="' + g.id + '">−</button><b>' + (S.levels[g.id] || 1) + '</b><button class="pbtn grey" data-act="lv+" data-id="' + g.id + '">+</button></span></div>';
+    });
+    h += '<div class="row"><span>Le niveau monte tout seul quand l\u2019enfant réussit presque tout du premier coup. Vous pouvez aussi le baisser ou le monter ici, ou depuis l\u2019écran « Bravo ».</span><button class="pbtn grey" data-act="reset-levels">Tout à 1</button></div></div>';
     h += '<h2>Photos</h2><div class="card"><p class="note">Les photos que vous ajoutez restent <b>uniquement sur cette tablette</b> et ne sont jamais envoyées en ligne. Touchez le nom d’une étape pour changer son texte. Sur ordinateur, un clic sur la roue ⚙ de l’accueil ouvre cet espace ; sur la tablette, un appui long.</p>' +
       '<div class="btns"><button class="pbtn red" data-act="reset-all">Effacer toutes mes photos</button></div></div>';
     h += '<p class="note credit">Illustrations provisoires des jeux : Twemoji © Twitter, Inc. et contributeurs, licence CC-BY 4.0 (creativecommons.org/licenses/by/4.0). Photos des étapes des mains et dessins des routines : fournis par la famille.</p></div>';
@@ -1007,6 +1174,7 @@
         });
       });
     });
+    var pn = $('#prenom'); if (pn) pn.addEventListener('change', function () { S.prenom = pn.value.trim(); saveS(); });
     var cf = $('#cfile');
     if (cf) cf.addEventListener('change', function () {
       var f = cf.files && cf.files[0]; if (!f) return;
@@ -1049,6 +1217,7 @@
     switch (act) {
       case 'home': goBack(); break;
       case 'root': renderHome(); break;
+      case 'up': if (lastMenu && MENUS[lastMenu].parent) renderMenu(MENUS[lastMenu].parent); else renderHome(); break;
       case 'prev': if (R && R.idx > 0) { R.idx--; renderRoutine(); } break;
       case 'undo': undoMulti(); break;
       case 'restart': R.idx = 0; renderRoutine(); break;
@@ -1075,6 +1244,15 @@
         var cid = t.getAttribute('data-id');
         delBlob('obj:' + cid, function () { S.custom = S.custom.filter(function (o) { return o.id !== cid; }); saveS(); renderParent(); });
         break;
+      case 'lvl-': case 'lvl+':
+        if (R && R.gameId) {
+          var gid0 = R.gameId, tl = tileOf(gid0), nv = (S.levels[gid0] || 1) + (act === 'lvl+' ? 1 : -1);
+          S.levels[gid0] = Math.max(1, Math.min(tl.max, nv)); saveS(); openGame(gid0);
+        }
+        break;
+      case 'lv-': case 'lv+':
+        var gid = t.getAttribute('data-id'), tl2 = tileOf(gid), nv2 = (S.levels[gid] || 1) + (act === 'lv+' ? 1 : -1);
+        S.levels[gid] = Math.max(1, Math.min(tl2.max, nv2)); saveS(); renderParent(); break;
       case 'reset-levels': S.levels = {}; saveS(); renderParent(); break;
       case 'reset-all':
         if (window.confirm('Effacer toutes les photos ajoutées sur cette tablette ?')) {
