@@ -528,7 +528,8 @@
       return {
         topic: n, correct: String(n), say: NUM_FR[n],
         target: rev ? groupHTML(th.id, n) : numeral(n),
-        options: shuffle(chosen).map(function (x) { return { key: String(x), html: rev ? numeral(x) : groupHTML(th.id, x) }; })
+        options: shuffle(chosen).map(function (x) { return { key: String(x), html: rev ? numeral(x) : groupHTML(th.id, x) }; }),
+        tm: function (k) { var x = +k; return { target: rev ? groupHTML(th.id, x) : numeral(x), say: NUM_FR[x] }; }
       };
     },
     formes: function (level, prev) {
@@ -537,7 +538,8 @@
       var cols = shuffle(COLORS);
       return {
         topic: shape, correct: shape, say: SHAPE_FR[shape], target: shapeSVG(shape, NEUTRAL),
-        options: shuffle(shapes).map(function (s, i) { return { key: s, html: shapeSVG(s, cols[i].h) }; })
+        options: shuffle(shapes).map(function (s, i) { return { key: s, html: shapeSVG(s, cols[i].h) }; }),
+        tm: function (k) { return { target: shapeSVG(k, NEUTRAL), say: SHAPE_FR[k] }; }
       };
     },
     couleurs: function (level, prev) {
@@ -546,7 +548,8 @@
       return {
         topic: name, correct: name, say: name,
         target: '<div class="swatch" style="background:' + hexOf(name) + '"></div>',
-        options: shuffle(chosen).map(function (c) { return { key: c, html: shapeSVG(SHAPES[rand(SHAPES.length)], hexOf(c)) }; })
+        options: shuffle(chosen).map(function (c) { return { key: c, html: shapeSVG(SHAPES[rand(SHAPES.length)], hexOf(c)) }; }),
+        tm: function (k) { return { target: '<div class="swatch" style="background:' + hexOf(k) + '"></div>', say: k }; }
       };
     },
     lettres: function (level, prev) {
@@ -561,7 +564,8 @@
       });
       return {
         topic: L, correct: good.id, say: LETTER_FR[L.toLowerCase()] || L, target: '<div class="letter">' + L + '</div>',
-        options: shuffle([good].concat(picked)).map(function (o) { return { key: o.id, html: objCard(o), say: o.nom }; })
+        options: shuffle([good].concat(picked)).map(function (o) { return { key: o.id, html: objCard(o), say: o.nom }; }),
+        tm: function (k) { var o = pool.filter(function (x) { return x.id === k; })[0], Lt = initial(o); return { target: '<div class="letter">' + Lt + '</div>', say: LETTER_FR[Lt.toLowerCase()] || Lt }; }
       };
     },
     casse: function (level, prev) {
@@ -580,7 +584,8 @@
       return {
         topic: l, correct: l, say: LETTER_FR[l],
         target: '<div class="letter">' + shown(l) + '</div>',
-        options: shuffle(chosen).map(function (c) { return { key: c, html: '<div class="lt">' + opt(c) + '</div>', say: LETTER_FR[c] }; })
+        options: shuffle(chosen).map(function (c) { return { key: c, html: '<div class="lt">' + opt(c) + '</div>', say: LETTER_FR[c] }; }),
+        tm: function (k) { return { target: '<div class="letter">' + shown(k) + '</div>', say: LETTER_FR[k] }; }
       };
     },
     majus: function (level, prev) { return letterListen(level, prev, true); },
@@ -594,7 +599,8 @@
       var same = (level === 3 ? objs : cats[w.cat]).filter(function (o) { return o.id !== word; });
       var chosen = [w].concat(shuffle(same).slice(0, count - 1));
       return { topic: word, correct: word, say: w.nom, target: '<div class="listen">' + icon('speak') + '</div>',
-        options: shuffle(chosen).map(function (o) { return { key: o.id, html: imgTag(o.id) }; }) };
+        options: shuffle(chosen).map(function (o) { return { key: o.id, html: imgTag(o.id) }; }),
+        tm: function (k) { var o = objs.filter(function (x) { return x.id === k; })[0]; return { target: '<div class="listen">' + icon('speak') + '</div>', say: o.nom }; } };
     },
     objets: function (level, prev) {
       var pool = allObjets().filter(function (o) { return o.forme; });
@@ -607,7 +613,8 @@
       });
       return {
         topic: shape, correct: good.id, say: SHAPE_FR[shape], target: shapeSVG(shape, NEUTRAL),
-        options: shuffle([good].concat(picked)).map(function (o) { return { key: o.id, html: objCard(o), say: o.nom }; })
+        options: shuffle([good].concat(picked)).map(function (o) { return { key: o.id, html: objCard(o), say: o.nom }; }),
+        tm: function (k) { var o = pool.filter(function (x) { return x.id === k; })[0]; return { target: shapeSVG(o.forme, NEUTRAL), say: SHAPE_FR[o.forme] }; }
       };
     }
   };
@@ -626,7 +633,8 @@
     shuffle(alpha).forEach(function (c) { if (c !== l && others.indexOf(c) < 0 && (level >= 3 || sim.indexOf(c) < 0)) others.push(c); });
     var chosen = [l].concat(others.slice(0, count - 1)), show = function (c) { return upper ? c.toUpperCase() : c; };
     return { topic: l, correct: l, say: LETTER_FR[l], target: '<div class="listen">' + icon('speak') + '</div>',
-      options: shuffle(chosen).map(function (c) { return { key: c, html: '<div class="lt">' + show(c) + '</div>' }; }) };
+      options: shuffle(chosen).map(function (c) { return { key: c, html: '<div class="lt">' + show(c) + '</div>' }; }),
+      tm: function (k) { return { target: '<div class="listen">' + icon('speak') + '</div>', say: LETTER_FR[k] }; } };
   }
 
   function later(fn, ms) {
@@ -664,28 +672,39 @@
     setDots();
     runDemo();
   }
+  // un « jeu » = un ensemble de cartes qui reste à l'écran : on associe chaque carte, une par une,
+  // sans rien changer ni déplacer. Quand toutes sont faites, un nouvel ensemble apparaît.
   function loadRound() {
     var r = GAMES[G.id](G.level, G.prev);
-    G.cur = r; G.prev = r.topic; G.tries = 0; G.locked = false;
+    G.set = r; G.prev = r.topic;
     var n = r.options.length, arena = $('#arena');
+    G.total = (n >= 5 ? 1 : 2) * n;
+    G.order = shuffle(r.options.map(function (o) { return o.key; }));
     arena.style.setProperty('--op', n >= 5 ? 'min(18vmin,180px)' : (n === 4 ? 'min(23vmin,215px)' : 'min(28vmin,260px)'));
     arena.style.setProperty('--tg', 'min(32vmin,290px)');
-    var t = $('#target'); t.className = 'target'; t.innerHTML = r.target;
     var box = $('#options'); box.innerHTML = ''; if (!G.demoing) box.classList.remove('demo');
     r.options.forEach(function (o) {
       var d = document.createElement('div');
       d.className = 'opt'; d.setAttribute('data-k', o.key); d.innerHTML = o.html;
       box.appendChild(d);
       attachDrag(d, {
-        ok: function () { return G && !G.locked && !G.demoing; },
+        ok: function () { return G && !G.locked && !G.demoing && !d.classList.contains('done'); },
         start: function () { if (o.say) speak(o.say); },
         drop: function (x, y) { onDrop(d, x, y); },
-        tap: tileOf(G.id).listen ? function () { if (!G || G.locked || G.demoing) return; if (d.getAttribute('data-k') === G.cur.correct) success(d); else wrong(d); } : null
+        tap: tileOf(G.id).listen ? function () { if (!G || G.locked || G.demoing || d.classList.contains('done')) return; if (d.getAttribute('data-k') === G.cur.correct) success(d); else wrong(d); } : null
       });
     });
+    nextTarget();
+  }
+  function nextTarget() {
+    var k = G.order.shift(), m = G.set.tm(k);
+    G.cur = { correct: k, say: m.say, target: m.target, topic: G.set.topic };
+    G.tries = 0; G.locked = false;
+    var t = $('#target'); t.className = 'target'; t.innerHTML = m.target;
+    $$('.opt').forEach(function (o) { o.classList.remove('locked', 'ok', 'hint'); });
     setDots();
     var round = G.round;
-    later(function () { if (G.round === round && !G.locked) speak(r.say); }, 350);
+    later(function () { if (G.round === round && !G.locked) speak(m.say); }, 350);
   }
 
   function springBack(d) { d.classList.remove('drag'); d.style.transition = ''; d.style.transform = ''; }
@@ -736,7 +755,12 @@
     flyTo(d, $('#target'), 400); tick(); sndBravo();
     if (G.tries === 0) G.firstTry++;
     G.round++; setDots();
-    later(function () { if (G.round >= G.total) finishGame(); else loadRound(); }, 1800);
+    later(function () { d.classList.remove('ok'); d.classList.add('done'); springBack(d); }, 1500);
+    later(function () {
+      if (G.round >= G.total) finishGame();
+      else if (!G.order.length) loadRound();
+      else nextTarget();
+    }, G.order.length ? 2100 : 2600);
   }
   function wrong(d) {
     G.tries++; sndUhUh();
@@ -797,7 +821,7 @@
 
   function finishGame() {
     var g = G, again = g.id, tile = tileOf(again), up = false;
-    var good = g.kind === 'single' ? g.firstTry >= 5 : g.firstTry >= g.total - 1;
+    var good = g.firstTry >= g.total - 1;
     if (good && g.level < tile.max) { S.levels[again] = g.level + 1; saveS(); up = true; }
     stopGame();
     R = { gameId: again };

@@ -310,3 +310,8 @@ img{-webkit-user-drag:none;user-drag:none}
 .lvnow{margin:0 2.4vmin;font-size:3.2vmin;font-weight:800;color:var(--ink2)}
 .lvgo{height:11vmin;padding:0 3.4vmin;border-radius:5.5vmin;background:var(--card);border:.3vmin solid var(--line);box-shadow:var(--shadow);font-size:3vmin;font-weight:700;color:var(--ink);display:flex;align-items:center}
 .lvgo .ar{font-size:4.6vmin;margin:0 1.2vmin;color:var(--green-d)}
+
+/* carte déjà associée : elle reste en place, grisée, avec une coche */
+.opt{position:relative}
+.opt.done{opacity:.55;border:.5vmin solid var(--green);pointer-events:none}
+.opt.done::after{content:"\2713";position:absolute;right:-1.2vmin;top:-1.2vmin;width:7vmin;height:7vmin;border-radius:50%;background:var(--green-d);color:#fff;font-size:4.4vmin;font-weight:800;display:flex;align-items:center;justify-content:center}

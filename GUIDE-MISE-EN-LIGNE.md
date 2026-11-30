@@ -68,7 +68,7 @@ Durée : environ 10 minutes. Vous n'avez rien à installer.
 - Image de fin : `fini.jpg` (photo de l'enfant) · Mains : `mains-1` à `mains-6` · Toilettes : `toilette-1` à `toilette-6` · Dents : `dents-1` à `dents-5` · Repas : `manger-1` à `manger-4` · École : `ecole-1` à `ecole-8`
 - Jeux (dossier `img/obj/`) : un fichier par objet (`chat`, `pomme`, `avion`, `cochon`…), liste complète dans `objets.js`, et `cat-animaux`, `cat-transports`, `cat-corps`, `cat-nourriture`, `cat-vetements` pour les catégories.
 
-Après avoir ajouté des fichiers sur GitHub, ouvrez `sw.js` et passez `routines-v9` à `routines-v10`.
+Après avoir ajouté des fichiers sur GitHub, ouvrez `sw.js` et passez `routines-v10` à `routines-v11`.
 
 **Ajouter un objet** : ajoutez une ligne dans `objets.js` (nom, catégorie, forme…) et déposez son image dans `img/obj/`.
 
